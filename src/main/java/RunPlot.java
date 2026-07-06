@@ -15,10 +15,11 @@ import static java.lang.Math.floor;
 public static void main(String[] args){
     try {
         // Change manually!
-        String excelPath = "C:\\Users\\jarno\\OneDrive\\Desktop\\Uni\\FS27\\Physik Praktikum 1\\Plot\\TestData.xlsx";
-        String outputPath = "C:\\Users\\jarno\\OneDrive\\Desktop\\Uni\\FS27\\Physik Praktikum 1\\lab_report_graph_test.png"; // for Windows
+        String excelPath = "C:\\Users\\jarno\\OneDrive\\Desktop\\Uni\\FS27\\PhysikPraktikum1\\Plot\\TestData.xlsx";
+        String outputPath = "C:\\Users\\jarno\\OneDrive\\Desktop\\Uni\\FS27\\PhysikPraktikum1\\lab_report_graph_test.png"; // for Windows
         // String outputPath = "/Users/YourName/Desktop/lab_report_graph.png"; example for MAC
         String titleName = "Test Graph";
+        AxisScale axisScale = AxisScale.lin; // lin, log
         double[] xAxisRange = {0.0, 30.0};
         double[] yAxisRange = {0.0, 200.0};
 
@@ -28,7 +29,7 @@ public static void main(String[] args){
         String xAxisTitle = reader.getXAxis();
         String yAxisTitle = reader.getYAxis();
 
-        RunPlot plot = new RunPlot(dataSeries, outputPath, titleName, xAxisRange, yAxisRange, xAxisTitle, yAxisTitle);
+        RunPlot plot = new RunPlot(dataSeries, outputPath, titleName, xAxisRange, yAxisRange, xAxisTitle, yAxisTitle, axisScale);
 
     } catch (Exception e) {
         e.printStackTrace();
@@ -39,7 +40,7 @@ public static void main(String[] args){
 public static class RunPlot {
 
     public RunPlot(XYSeries dateSeries, String outputPath, String titleName, double[] xAxisRange,
-                   double[] yAxisRange, String xAxisTitle, String yAxisTitle) throws Exception{
+                   double[] yAxisRange, String xAxisTitle, String yAxisTitle, AxisScale scale) throws Exception{
         XYSeriesCollection dataset = new XYSeriesCollection(dateSeries);
         JFreeChart chart = ChartFactory.createXYLineChart(titleName, xAxisTitle, yAxisTitle, dataset,
                 PlotOrientation.VERTICAL, true, true , false);
@@ -70,8 +71,8 @@ public static class RunPlot {
         yAxis.setRange(yAxisRange[0], yAxisRange[1]); // Set exact bounds manually
         yAxis.setTickUnit(new NumberTickUnit(floor((yAxisRange[1] - yAxisRange[0]) / 10))); // Grid lines
 
-        // Optional: Switch to log scale if dealing with exponential data
-        // plot.setRangeAxis(new org.jfree.chart.axis.LogAxis("Force (N)"));
+        if (scale.equals(AxisScale.log))
+            plot.setRangeAxis(new org.jfree.chart.axis.LogAxis("Force (N)"));
 
         // Save chart to disk as a PNG image for your report
         ChartUtils.saveChartAsPNG(new File(outputPath), chart, 800, 600);
